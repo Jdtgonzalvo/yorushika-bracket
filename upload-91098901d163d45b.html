@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Yorushika song bracket</title>
+<meta name="claude:search" content="A replayable single-elimination tournament of Yorushika's 64 most popular songs. Pick a bracket size and random or popularity seeding, then choose the better song in each head-to-head match, with YouTube players or links for both songs, until one champion is left. Dark night-blue design with a red side and a blue side and a VS badge, like a song tier list or bracket battle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e1c;--bg2:#131833;--ink:#eef0f8;--mut:#9aa3c7;--line:#262d55;--red:#e2463b;--blue:#4a6cf2;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1d2550 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,a.btn{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
+h1{font-weight:900;font-size:clamp(30px,5vw,50px);line-height:1.05;margin:8px 0 6px;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0 0 18px}
+.hide{display:none!important}
+/* menu */
+.menu{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h2{font-size:18px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:#0e1229;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#0b0e1c;border-color:var(--ink);font-weight:700}
+.chip small{display:block;font-size:12px;opacity:.75;font-weight:400}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.big{flex:1 1 200px;min-height:52px;border:0;border-radius:14px;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(90deg,var(--red),var(--blue))}
+.ghost{flex:1 1 200px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+details summary{cursor:pointer;font-weight:700}
+ol.list{margin:12px 0 0;padding-left:2.4em;font-size:15px;columns:2 300px;column-gap:28px}
+ol.list li{break-inside:avoid;margin-bottom:4px}
+ol.list span{color:var(--mut);font-size:13px}
+/* match */
+.pill{display:flex;justify-content:center;margin:0 0 16px}
+.pill div{border:1px solid var(--line);background:#0e1229;border-radius:999px;padding:8px 20px;font-size:18px}
+.pill b{color:var(--red)}
+.pill i{font-style:normal;color:var(--mut)}
+.arena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;border:5px solid var(--c);overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:#fff;text-align:center;padding:16px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--c) 55%,transparent),transparent 60%),linear-gradient(160deg,#151a3a,#05060d)}
+.poster .jp{font-weight:900;font-size:clamp(22px,4vw,44px);line-height:1.1}
+.poster .play{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#111;border-radius:999px;padding:10px 20px;font-weight:700;font-size:16px}
+.poster .play::before{content:"";border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.label{background:var(--c);color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+.label .t{flex:1}
+.label .jp{font-weight:900;font-size:clamp(18px,2.2vw,24px);line-height:1.2}
+.label .en{font-size:14px;opacity:.9}
+.seed{flex:none;background:rgba(0,0,0,.28);border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mut);font-size:13px;padding:0 4px}
+.meta a{color:var(--mut)}
+.fix{align-self:flex-start;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;padding:0 4px;min-height:24px}
+.copy{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0;font-size:13px;min-height:24px}
+.choose{min-height:52px;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:900;font-style:italic;font-size:19px}
+.choose:hover{filter:brightness(1.12)}
+.r{--c:var(--red)}.b{--c:var(--blue)}
+.vs{position:absolute;left:50%;top:calc((100% - 150px)/2);transform:translate(-50%,-50%);z-index:3;font-weight:900;font-style:italic;font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.04em;pointer-events:none;text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.6)}
+.vs span:first-child{color:var(--red)}.vs span:last-child{color:var(--blue)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.tools button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#0e1229;color:var(--ink)}
+.tools button:disabled{opacity:.4;cursor:default}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:0 auto 18px;max-width:520px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--red),var(--blue));width:0}
+/* results */
+.champ{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.champ .frame{--c:var(--gold)}
+.crown{text-align:center;color:var(--gold);font-weight:900;font-size:clamp(26px,4vw,40px);margin:6px 0 0}
+.champ .label{--c:#b8892a}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:22px auto 0;max-width:760px}
+.podium div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.podium small{color:var(--mut);display:block}
+.rounds{margin-top:28px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.round h3{margin:0 0 8px;font-size:16px}
+.round ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.round li{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.35}
+.round li .w{font-weight:700;color:var(--ink)}
+.round li .l{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(154,163,199,.5)}
+@media(max-width:760px){
+ .arena{grid-template-columns:minmax(0,1fr);gap:14px}
+ .vs{position:static;transform:none;text-align:center;font-size:56px;order:1;margin:-4px 0}
+ .side.b{order:2}
+}
+@media(prefers-reduced-motion:no-preference){.bar div{transition:width .3s}.side{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Yorushika song bracket</h1>
+<p class="sub" id="sub">The 64 most played Yorushika songs, head to head, until one is left.</p>
+
+<section id="menu" class="menu">
+ <div class="panel">
+  <h2>Bracket size</h2>
+  <div class="chips" id="sizes"></div>
+  <p class="note">Smaller brackets use the most played songs.</p>
+ </div>
+ <div class="panel">
+  <h2>Seeding</h2>
+  <div class="chips" id="seeds">
+   <button class="chip" data-v="random">Random<small>a new draw every time</small></button>
+   <button class="chip" data-v="seeded">By popularity<small>#1 meets the last seed first</small></button>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Players</h2>
+  <div class="chips" id="modes">
+   <button class="chip" data-v="link">Links<small>opens YouTube in a new tab</small></button>
+   <button class="chip" data-v="embed">Embedded<small>may be blocked on claude.ai</small></button>
+  </div>
+  <p class="note" id="modeNote">On claude.ai the players are blocked, so Links is the default there. On the GitHub Pages copy, Embedded is the default.</p>
+ </div>
+ <div class="go">
+  <button class="big" id="start">Start bracket</button>
+  <button class="ghost hide" id="resume">Resume my bracket</button>
+ </div>
+ <div class="panel">
+  <details>
+   <summary>The 64 songs and how they were ranked</summary>
+   <p class="note">Ranked by total plays: Spotify streams plus views of the official YouTube uploads (music videos, official live clips and tribute audio), checked December 2026. Songs with no official video use a fan lyric video, marked “fan upload”.</p>
+   <ol class="list" id="list"></ol>
+  </details>
+ </div>
+</section>
+
+<section id="match" class="hide">
+ <div class="pill"><div><span id="rname"></span> <i>|</i> <b id="mnum"></b><i id="mtot"></i></div></div>
+ <div class="bar"><div id="prog"></div></div>
+ <div class="arena" id="arena"></div>
+ <div class="tools">
+  <button id="undo">Undo last pick</button>
+  <button id="swap">Switch players or links</button>
+  <button id="quit">Back to menu</button>
+ </div>
+</section>
+
+<section id="done" class="hide">
+ <p class="crown">Your champion</p>
+ <div class="champ" id="champ"></div>
+ <div class="podium" id="podium"></div>
+ <div class="tools">
+  <button id="again">Play again, same settings</button>
+  <button id="menuBtn">Back to menu</button>
+  <button id="undo2">Undo final pick</button>
+ </div>
+ <h2 style="margin:28px 0 0;font-size:20px">Your bracket</h2>
+ <div class="rounds" id="rounds"></div>
+</section>
+</div>
+
+<script>
+{
+const SONGS=[{"j":"ただ君に晴れ","e":"Just a Sunny Day for You","v":"-VKIqrvVOpo","y":287271669,"s":346997196,"k":"official"},{"j":"だから僕は音楽を辞めた","e":"That's Why I Gave Up on Music","v":"KTZ-y85Erus","y":222868643,"s":199598440,"k":"official"},{"j":"言って。","e":"Say It.","v":"F64yFFnZfkI","y":204544367,"s":141937715,"k":"official"},{"j":"花に亡霊","e":"Ghost in a Flower","v":"9lVPAWLWtWc","y":171772808,"s":150705390,"k":"official"},{"j":"晴る","e":"Sunny","v":"CkvWJNt77mU","y":110418273,"s":176505585,"k":"official"},{"j":"春泥棒","e":"Spring Thief","v":"Sw1Flgub9s8","y":138940203,"s":144129548,"k":"official"},{"j":"ヒッチコック","e":"Hitchcock","v":"t7MBzMP4OzY","y":95560918,"s":95584902,"k":"official"},{"j":"雨とカプチーノ","e":"Rain with Cappuccino","v":"PWbRleMGagU","y":78877138,"s":53224654,"k":"official"},{"j":"藍二乗","e":"Ai Nijou","v":"4MoRLTAJY_0","y":53431010,"s":73558939,"k":"official"},{"j":"斜陽","e":"Setting Sun","v":"bqigIHMComE","y":34187308,"s":73913840,"k":"official"},{"j":"パレード","e":"Parade","v":"ry3Tupx4BL4","y":61177992,"s":40356768,"k":"official"},{"j":"アルジャーノン","e":"Algernon","v":"_9_rUFrgLI8","y":29901395,"s":70482892,"k":"official"},{"j":"忘れてください","e":"Please Forget","v":"J_DE2d1F9wU","y":39450779,"s":58287686,"k":"official"},{"j":"思想犯","e":"Thought Crime","v":"ENcnYh79dUY","y":53853046,"s":34935663,"k":"official"},{"j":"あぶく","e":"Bubble","v":"OHAjc-ayhus","y":56267019,"s":20638115,"k":"official"},{"j":"靴の花火","e":"Kutsu no Hanabi","v":"BCt9lS_Uv_Y","y":52645805,"s":23319360,"k":"official"},{"j":"雲と幽霊","e":"Clouds and Ghosts","v":"JJaCwW4HyVs","y":52428215,"s":23075899,"k":"official"},{"j":"負け犬にアンコールはいらない","e":"A Loser Doesn't Need an Encore","v":"6Ba8yghj_NY","y":10018474,"s":57891469,"k":"official"},{"j":"左右盲","e":"Left-Right Confusion","v":"1IlTeOMCNJU","y":29517924,"s":36580364,"k":"official"},{"j":"アポリア","e":"Aporia","v":"fhTFysCtF6g","y":22499001,"s":43257084,"k":"official"},{"j":"又三郎","e":"Matasaburo","v":"siNFnlqtd8M","y":22158705,"s":43004677,"k":"official"},{"j":"花人局","e":"Flower and Badger Game","v":"Ht6lcYg9Zfo","y":37945311,"s":21003684,"k":"official"},{"j":"ノーチラス","e":"Nautilus","v":"j83OVgv6woA","y":30488442,"s":23870656,"k":"official"},{"j":"夜行","e":"Yakou","v":"MH5noJJfqDY","y":20986646,"s":30653427,"k":"official"},{"j":"火星人","e":"Martian","v":"OLRbIc8KZ_8","y":26524877,"s":24608153,"k":"official"},{"j":"チノカテ","e":"Chinokate","v":"Fq55MMfHoJg","y":14351085,"s":32578858,"k":"official"},{"j":"心に穴が空いた","e":"A Hole in My Heart","v":"DlyG6MAKUOA","y":22439592,"s":23550172,"k":"official"},{"j":"準透明少年","e":"Semitransparent Boy","v":"9ypEFXTakV8","y":26633655,"s":17884292,"k":"official"},{"j":"盗作","e":"Plagiarism","v":"CS4f3jawFxY","y":19277799,"s":24696353,"k":"official"},{"j":"春ひさぎ","e":"Haru Hisagi","v":"F3cXxqgbx9Y","y":23483528,"s":20331433,"k":"official"},{"j":"都落ち","e":"Leaving the Capital","v":"pHdJmDFYqTU","y":16956768,"s":25531151,"k":"official"},{"j":"ブレーメン","e":"Bremen","v":"oy6MDr6I6rM","y":20094210,"s":20662333,"k":"official"},{"j":"へび","e":"Snake","v":"sf0QFJTvOLM","y":13314232,"s":24081831,"k":"official"},{"j":"憂、燦々","e":"Yuu, Sansan","v":"-FwuyzOZuS0","y":4400000,"s":32099584,"k":"tribute"},{"j":"月に吠える","e":"Howl at the Moon","v":"wCN9WliV-ew","y":14728720,"s":20793432,"k":"official"},{"j":"千鳥","e":"Plover","v":"t75qlQPXJGw","y":18627805,"s":14959977,"k":"official"},{"j":"爆弾魔","e":"Bomber","v":"U3X8yQb0YXI","y":0,"s":31557601,"k":"fan"},{"j":"あの夏に咲け","e":"Blooming in That Summer","v":"yJRiv2gTZ0I","y":0,"s":29917395,"k":"fan"},{"j":"八月、某、月明かり","e":"August, Someone, Moonlight","v":"Vs5NViM8TSY","y":5864774,"s":23789656,"k":"official"},{"j":"老人と海","e":"The Old Man and the Sea","v":"YAmvNT7xFg4","y":0,"s":26592156,"k":"fan"},{"j":"修羅","e":"Shura","v":"h4F-q-R67H0","y":10544722,"s":15476816,"k":"official"},{"j":"歩く","e":"Walk","v":"OuSFM2l9OaI","y":12634043,"s":9835527,"k":"official"},{"j":"テレパス","e":"Telepath","v":"LTeROfwwtnA","y":11861131,"s":10387223,"k":"official"},{"j":"太陽","e":"Sun","v":"Qgj3xHRlGr8","y":8358242,"s":11322699,"k":"official"},{"j":"茜","e":"Madder","v":"VD_ztcqWBAY","y":5411321,"s":13532182,"k":"official"},{"j":"夕凪、某、花惑い","e":"Evening Calm, Somewhere, Fireworks","v":"Tu2T88BWYB0","y":0,"s":18649297,"k":"fan"},{"j":"ルバート","e":"Rubato","v":"vPTrSpMeAUU","y":0,"s":18341745,"k":"fan"},{"j":"レプリカント","e":"Replicant","v":"tWez_36Zs6I","y":2473106,"s":15844886,"k":"official"},{"j":"風を食む","e":"Eat the Wind","v":"GVrRXhS0mLs","y":18050316,"s":0,"k":"official"},{"j":"月光浴","e":"Moonbathing","v":"wUzvF5xm2C0","y":5435895,"s":12582214,"k":"official"},{"j":"DARMA GRAND PRIX","e":"DARMA GRAND PRIX","v":"0pftsY_onk8","y":4800000,"s":12530651,"k":"tribute"},{"j":"五月は花緑青の窓辺から","e":"In May, From the Emerald Green Window","v":"QhKSwz4hzfc","y":0,"s":17165211,"k":"fan"},{"j":"第一夜","e":"The First Night","v":"-R8UiY_44Y0","y":7178231,"s":9436633,"k":"official"},{"j":"昼鳶","e":"Burglar","v":"6-YdwCEmPro","y":2339584,"s":14231387,"k":"official"},{"j":"エルマ","e":"Elma","v":"Y2sPl0G1yck","y":0,"s":15619742,"k":"fan"},{"j":"雲を抜け風下へ私だけ","e":"Beyond the Clouds, Only Me Downwind","v":"J5-NUv2fNtk","y":6583422,"s":8800663,"k":"official"},{"j":"カトレア","e":"Cattleya","v":"_yc1WeoUeqk","y":0,"s":15058846,"k":"fan"},{"j":"冬眠","e":"Hibernation","v":"8JdRLnDXfZo","y":0,"s":14727484,"k":"fan"},{"j":"詩書きとコーヒー","e":"Songwriting and Coffee","v":"K-4uZU9fYlc","y":0,"s":13317920,"k":"fan"},{"j":"夜紛い","e":"False Night","v":"tZYVYsF1aeg","y":0,"s":12874637,"k":"fan"},{"j":"踊ろうぜ","e":"Odorouze","v":"rIgmpm-GFVU","y":0,"s":11965913,"k":"fan"},{"j":"逃亡","e":"Escape","v":"oZWPkAxPf1o","y":0,"s":11911952,"k":"fan"},{"j":"エイミー","e":"Amy","v":"hvr6pY1ckkU","y":0,"s":10965225,"k":"fan"},{"j":"雨晴るる","e":"After the Rain","v":"YYtQ1iOeySw","y":0,"s":10889649,"k":"fan"}];
+const KEY='yorushika-bracket-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+const RN={64:'Round of 64',32:'Round of 32',16:'Round of 16',8:'Quarterfinals',4:'Semifinals',2:'Final'};
+const inClaude=!!(self.claude);
+const DEF=/\.github\.io$/.test(location.hostname)?'embed':'link';
+let S={cfg:{n:64,seed:'random',mode:DEF,m2:1},run:null};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){
+ let x=d&&d.cfg?d:null;
+ if(!x){try{x=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(x&&x.cfg){S=x;if(!S.cfg.m2){S.cfg.mode=DEF;S.cfg.m2=1}}
+}
+function order(n){let o=[1,2];while(o.length<n){const m=o.length*2+1;o=o.flatMap(s=>[s,m-s])}return o}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newRun(){
+ const n=S.cfg.n;const top=[...Array(n).keys()];
+ const field=S.cfg.seed==='seeded'?order(n).map(s=>s-1):shuffle(top);
+ S.run={rounds:[field],picks:[[]]};save();show();
+}
+function cur(){const r=S.run;const ri=r.rounds.length-1;return{ri,field:r.rounds[ri],picks:r.picks[ri]}}
+function pick(side){
+ const {ri,field,picks}=cur();const m=picks.length;
+ picks.push(field[m*2+side]);
+ if(picks.length===field.length/2&&field.length>2){S.run.rounds.push(picks.slice());S.run.picks.push([])}
+ save();show();window.scrollTo({top:0,behavior:'smooth'});
+}
+function undo(){
+ const r=S.run;if(!r)return;
+ let p=r.picks[r.picks.length-1];
+ if(p.length===0&&r.rounds.length>1){r.rounds.pop();r.picks.pop();p=r.picks[r.picks.length-1]}
+ if(p.length)p.pop();
+ save();show();
+}
+function canUndo(){const r=S.run;return r&&(r.rounds.length>1||r.picks[0].length>0)}
+function finished(){const r=S.run;if(!r)return false;const {field,picks}=cur();return field.length===2&&picks.length===1}
+
+function yt(v){return 'https://www.youtube.com/watch?v='+encodeURIComponent(v)}
+function card(i,cls,seedLabel){
+ const s=SONGS[i];const url=yt(s.v);
+ const player=S.cfg.mode==='embed'
+  ?'<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(s.v)+'?rel=0&playsinline=1" title="'+esc(s.j)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>'
+  :'<a class="poster" href="'+url+'" target="_blank" rel="noopener"><span class="jp">'+esc(s.j)+'</span><span class="play">Play on YouTube</span></a>';
+ const src=s.k==='fan'?'fan upload':s.k==='tribute'?'official tribute audio':'official video';
+ const meta=[s.s?fmt(s.s)+' Spotify streams':'',s.y?fmt(s.y)+' YouTube views':'',src].filter(Boolean).map(esc).join(' · ');
+ return '<div class="side '+cls+'"><div class="frame">'+player+'</div>'+
+  '<div class="label"><div class="t"><div class="jp">'+esc(s.j)+'</div><div class="en">'+esc(s.e)+'</div></div><span class="seed">'+esc(seedLabel||('#'+(i+1)))+'</span></div>'+
+  (S.cfg.mode==='embed'&&cls?'<button class="fix">Player shows an error? Switch to links</button>':'')+'<div class="meta"><span>'+meta+'</span><a href="'+url+'" target="_blank" rel="noopener">Open on YouTube</a><button class="copy" data-u="'+url+'">Copy link</button></div>'+
+  (cls?'<button class="choose" data-side="'+(cls==='r'?0:1)+'">Choose</button>':'')+'</div>';
+}
+
+function renderMenu(){
+ $('sizes').innerHTML=[64,32,16,8,4].map(n=>'<button class="chip" data-v="'+n+'" aria-pressed="'+(S.cfg.n===n)+'">'+n+' songs</button>').join('');
+ for(const b of $('seeds').children)b.setAttribute('aria-pressed',b.dataset.v===S.cfg.seed);
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.v===S.cfg.mode);
+ const r=S.run;
+ if(r&&!finished()){const {field,picks}=cur();$('resume').textContent='Resume: '+RN[field.length]+', match '+(picks.length+1)+' of '+field.length/2;$('resume').classList.remove('hide')}else $('resume').classList.add('hide');
+}
+function renderMatch(){
+ const {field,picks}=cur();const m=picks.length;const a=field[m*2],b=field[m*2+1];
+ $('rname').textContent=RN[field.length];$('mnum').textContent=m+1;$('mtot').textContent='/'+field.length/2;
+ const n=S.run.rounds[0].length,done=S.run.picks.reduce((t,p)=>t+p.length,0);
+ $('prog').style.width=(done/(n-1)*100)+'%';
+ $('arena').innerHTML=card(a,'r')+'<div class="vs" aria-hidden="true"><span>V</span><span>S</span></div>'+card(b,'b');
+ $('undo').disabled=!canUndo();
+}
+function renderDone(){
+ const r=S.run;const fin=cur();const w=fin.picks[0];const f=fin.field;const ru=f[0]===w?f[1]:f[0];
+ $('champ').innerHTML=card(w,'');
+ const semis=r.rounds.find(x=>x.length===4);let thirds=[];
+ if(semis){const sp=r.picks[r.rounds.indexOf(semis)];thirds=[0,1].map(k=>semis[k*2]===sp[k]?semis[k*2+1]:semis[k*2])}
+ $('podium').innerHTML='<div><small>Runner-up</small>'+esc(SONGS[ru].j)+'</div>'+thirds.map(t=>'<div><small>Semifinalist</small>'+esc(SONGS[t].j)+'</div>').join('');
+ $('rounds').innerHTML=r.rounds.map((fl,ri)=>{
+  const p=r.picks[ri];const items=[];
+  for(let k=0;k<fl.length/2;k++){const x=fl[k*2],y=fl[k*2+1],ww=p[k];
+   const tag=(i)=>'<span class="'+(ww===i?'w':'l')+'">'+esc(SONGS[i].j)+'</span>';
+   items.push('<li>'+tag(x)+' vs '+tag(y)+'</li>')}
+  return '<div class="round"><h3>'+RN[fl.length]+'</h3><ul>'+items.join('')+'</ul></div>'}).reverse().join('');
+}
+function show(){
+ const r=S.run;
+ const view=!r?'menu':finished()?'done':S.view==='menu'?'menu':'match';
+ for(const v of['menu','match','done'])$(v).classList.toggle('hide',v!==view);
+ $('sub').classList.toggle('hide',view!=='menu');
+ if(view==='menu')renderMenu();else if(view==='match')renderMatch();else renderDone();
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const p=t.parentElement;
+ if(p.id==='sizes'){S.cfg.n=+t.dataset.v;save();renderMenu()}
+ else if(p.id==='seeds'){S.cfg.seed=t.dataset.v;save();renderMenu()}
+ else if(p.id==='modes'){S.cfg.mode=t.dataset.v;save();renderMenu()}
+ else if(t.id==='start'){S.view='match';newRun()}
+ else if(t.id==='resume'){S.view='match';save();show()}
+ else if(t.id==='again'){S.view='match';newRun()}
+ else if(t.id==='quit'||t.id==='menuBtn'){S.view='menu';if(finished())S.run=null;save();show()}
+ else if(t.id==='undo'||t.id==='undo2'){S.view='match';undo()}
+ else if(t.id==='swap'||t.classList.contains('fix')){S.cfg.mode=S.cfg.mode==='embed'?'link':'embed';save();show()}
+ else if(t.classList.contains('choose'))pick(+t.dataset.side);
+ else if(t.classList.contains('copy')){const u=t.dataset.u;navigator.clipboard?.writeText(u).then(()=>{t.textContent='Copied'},()=>{t.textContent=u}).finally(()=>setTimeout(()=>{t.textContent='Copy link'},1800))}
+});
+document.addEventListener('keydown',e=>{
+ if($('match').classList.contains('hide')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowLeft')pick(0);else if(e.key==='ArrowRight')pick(1);
+});
+
+$('list').innerHTML=SONGS.map(s=>'<li>'+esc(s.j)+' <span>'+esc(s.e)+' · '+fmt(s.s+s.y)+' plays'+(s.k==='fan'?' · fan upload':'')+'</span></li>').join('');
+
+const h=self.claude?.hot;
+h?.snapshot?.(()=>S);
+const start=d=>{load(d);show()};
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
